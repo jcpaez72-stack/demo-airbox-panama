@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#075E54">
+<title>AirSend · Agente Resolutivo C2C · WDB</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+:root{--g1:#0D2B45;--g2:#0E3D5C;--g3:#1565C0;--wa:#25D366;--wam:#DCF8C6;--chat:#E5DDD5;--f:'Plus Jakarta Sans',sans-serif;--m:'JetBrains Mono',monospace;--ab:#0D2B45;--ab2:#1A4A6E}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100dvh;overflow:hidden;background:#111827;font-family:var(--f)}
+
+/* ── INTRO ── */
+#intro{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#071828,#0D2B45 50%,#0E3D5C);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;transition:opacity .6s}
+#intro.hide{opacity:0;pointer-events:none}
+.il{width:76px;height:76px;border-radius:22px;background:linear-gradient(135deg,#0D2B45,#25D366);display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:16px;box-shadow:0 0 0 1px rgba(37,211,102,.3),0 8px 40px rgba(37,211,102,.3)}
+.ibr{color:rgba(255,255,255,.45);font-size:11px;letter-spacing:4px;text-transform:uppercase;margin-bottom:8px;font-weight:600}
+.itr{color:#fff;font-size:34px;font-weight:800;letter-spacing:-1.5px;text-align:center;margin-bottom:5px}
+.isu{color:rgba(255,255,255,.5);font-size:13px;text-align:center;margin-bottom:22px;max-width:320px;line-height:1.6}
+.igr{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:22px;width:100%;max-width:420px}
+.icd{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px;display:flex;align-items:flex-start;gap:8px}
+.iic{font-size:17px;flex-shrink:0}
+.itx{font-size:11px;color:rgba(255,255,255,.75);font-weight:500;line-height:1.3}
+.itg{font-size:9px;color:#4ADE80;font-weight:700;letter-spacing:.5px;display:block;margin-top:2px}
+.ibt{background:var(--wa);color:#fff;border:none;border-radius:18px;padding:16px 0;font-size:16px;font-weight:800;cursor:pointer;width:100%;max-width:360px;font-family:var(--f);box-shadow:0 8px 32px rgba(37,211,102,.4);transition:transform .15s}
+.ibt:active{transform:scale(.97)}
+.icr{margin-top:20px;text-align:center}
+.icr-c{color:rgba(255,255,255,.75);font-size:13px;font-weight:700}
+.icr-r{color:rgba(255,255,255,.38);font-size:11px;margin-top:2px}
+.icr-t{color:#4ADE80;font-size:11px;font-weight:700;margin-top:3px;letter-spacing:.5px}
+
+/* ── MAIN ── */
+#main{display:none;height:100dvh;flex-direction:column}
+#main.show{display:flex}
+.topbar{background:var(--g1);flex-shrink:0}
+.tb1{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#1565C0,#25D366);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0}
+.tbn{color:#fff;font-size:15px;font-weight:700}
+.tbs{color:rgba(255,255,255,.6);font-size:10px;margin-top:1px}
+.tbbg{margin-left:auto;background:rgba(37,211,102,.2);border:1px solid rgba(37,211,102,.4);border-radius:7px;padding:4px 10px;color:#4ADE80;font-size:9px;font-weight:800;letter-spacing:.5px;flex-shrink:0}
+.ctx{background:rgba(0,0,0,.25);padding:5px 14px;display:flex;align-items:center;gap:5px}
+.ctxd{width:5px;height:5px;border-radius:50%;background:#4ADE80;animation:pu 2s infinite;flex-shrink:0}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.25}}
+.ctxl{font-size:9px;color:rgba(255,255,255,.4);font-weight:700;letter-spacing:.5px}
+.ctxv{font-size:10px;color:#4ADE80;font-weight:700;margin-left:auto;max-width:72%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{background:rgba(0,0,0,.2);padding:5px 10px;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:4px 9px;font-size:9px;color:rgba(255,255,255,.6);font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .15s;font-family:var(--f)}
+.tab.on{background:var(--wa);border-color:var(--wa);color:#fff}
+
+/* ── CHAT ── */
+.chat{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px;background:var(--chat);-webkit-overflow-scrolling:touch}
+.dp{align-self:center;background:rgba(0,0,0,.12);border-radius:10px;padding:4px 14px;font-size:11px;color:#666}
+.sm{align-self:center;background:rgba(13,43,69,.1);border:1px solid rgba(13,43,69,.2);border-radius:10px;padding:5px 14px;font-size:11px;color:var(--g1);font-weight:600;text-align:center;max-width:94%}
+.b{max-width:86%;border-radius:14px;padding:9px 12px;font-size:13px;line-height:1.55;word-break:break-word}
+.b.bot{background:#fff;align-self:flex-start;border-top-left-radius:3px;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.b.usr{background:var(--wam);align-self:flex-end;border-top-right-radius:3px;color:#111;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.bt{font-size:9px;color:#999;margin-top:5px;text-align:right}
+.b.bot .bt{text-align:left}
+.lvl{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:700;padding:2px 7px;border-radius:6px;margin-top:6px;border:.5px solid;font-family:var(--m)}
+.nlu{background:#EDE9FE;color:#7C3AED;border-color:#7C3AED}
+.api{background:#D1FAE5;color:#065F46;border-color:#065F46}
+.ia{background:#FEF3C7;color:#92400E;border-color:#92400E}
+.wa2{background:#E7F8EE;color:#075E54;border-color:#075E54}
+.pay{background:#FFF1F2;color:#9F1239;border-color:#9F1239}
+.erp{background:#DBEAFE;color:#1E40AF;border-color:#1E40AF}
+.ty{display:flex;gap:4px;align-items:center;padding:12px 14px;background:#fff;border-radius:14px;align-self:flex-start;border-top-left-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.dt{width:7px;height:7px;border-radius:50%;background:#ccc;animation:bx 1.2s infinite}
+.dt:nth-child(2){animation-delay:.2s}.dt:nth-child(3){animation-delay:.4s}
+@keyframes bx{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* ── INPUT BAR ── */
+.ibar{background:#F0EAE0;padding:6px 10px;padding-bottom:max(10px,env(safe-area-inset-bottom));flex-shrink:0;border-top:1px solid rgba(0,0,0,.07);position:relative;z-index:10}
+.irow{display:flex;align-items:center;gap:8px;max-width:600px;margin:0 auto}
+.ihnt{text-align:center;font-size:9px;color:#aaa;margin-top:3px}
+.inxt{flex:1;background:var(--wa);color:#fff;border:none;border-radius:24px;padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--f);box-shadow:0 3px 12px rgba(37,211,102,.4);transition:transform .15s}
+.inxt:active{transform:scale(.97)}
+.inxt:disabled{background:#ccc;box-shadow:none;cursor:default}
+.irst{background:rgba(13,43,69,.1);border:1.5px solid rgba(13,43,69,.25);color:var(--g1);border-radius:24px;padding:11px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:var(--f)}
+
+/* iOS fix */
+@supports (-webkit-touch-callout:none){html,body{height:-webkit-fill-available}#main{height:-webkit-fill-available;min-height:-webkit-fill-available}}
+#main.show{display:flex;height:100dvh;min-height:-webkit-fill-available}
+</style>
+</head>
+<body>
+
+<!-- ══════════════ INTRO ══════════════ -->
+<div id="intro">
+  <div class="il">📦</div>
+  <div class="ibr">WDB / 593IA</div>
+  <div class="itr">AirSend C2C</div>
+  <div class="isu">Agente Resolutivo · Airbox Express<br>Todo resuelto dentro de WhatsApp · Jelou</div>
+  <div class="igr">
+    <div class="icd"><div class="iic">📦</div><div class="itx">Cotización instantánea<span class="itg">Ruta · Peso · Tarifa en segundos</span></div></div>
+    <div class="icd"><div class="iic">💳</div><div class="itx">Pagos integrados<span class="itg">Yappy · Wompi · Transferencia</span></div></div>
+    <div class="icd"><div class="iic">📋</div><div class="itx">WhatsApp Flows<span class="itg">Formulario nativo · Guía automática</span></div></div>
+    <div class="icd"><div class="iic">🔍</div><div class="itx">Tracking en el chat<span class="itg">Sin apps · Sin links externos</span></div></div>
+    <div class="icd"><div class="iic">🤖</div><div class="itx">Guía creada con IA<span class="itg">ERP Airbox · Integración directa</span></div></div>
+    <div class="icd"><div class="iic">🚚</div><div class="itx">13 sucursales<span class="itg">Notif. proactiva al destinatario</span></div></div>
+  </div>
+  <button class="ibt" onclick="startApp()">Iniciar demo ▶</button>
+  <div class="icr">
+    <div class="icr-c">Juan Carlos Páez · WDB · 593IA</div>
+    <div class="icr-r">Arquitectura de proyectos sobre tecnología conversacional</div>
+    <div class="icr-t">JELOU Platform Partner · Cliente: Airbox Express · Panamá</div>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<div id="main">
+  <div class="topbar">
+    <div class="tb1">
+      <div class="av">AS</div>
+      <div style="flex:1">
+        <div class="tbn">AirSend C2C ✓</div>
+        <div class="tbs" id="bst">Agente resolutivo · Airbox Express · Jelou</div>
+      </div>
+      <div class="tbbg">DEMO WDB</div>
+    </div>
+    <div class="ctx">
+      <div class="ctxd"></div>
+      <div class="ctxl">CONTEXTO JELOU</div>
+      <div class="ctxv" id="ctx">Sesión vacía</div>
+    </div>
+    <div class="tabs">
+      <div class="tab on"  onclick="runScene(0)">📦 Cotización</div>
+      <div class="tab"     onclick="runScene(1)">🗺 Catálogo rutas</div>
+      <div class="tab"     onclick="runScene(2)">📋 WA Flow guía</div>
+      <div class="tab"     onclick="runScene(3)">💳 Pago Yappy</div>
+      <div class="tab"     onclick="runScene(4)">🔍 Tracking</div>
+      <div class="tab"     onclick="runScene(5)">🏢 Envío corporativo</div>
+    </div>
+  </div>
+
+  <div class="chat" id="chat">
+    <div class="dp">Hoy · Demo en vivo · WDB / 593IA para Airbox Express</div>
+    <div class="sm">AirSend C2C · WhatsApp Flows · Yappy · Wompi · ERP Airbox · 13 sucursales · Jelou</div>
+  </div>
+
+  <div class="ibar">
+    <div class="irow">
+      <button class="irst" onclick="runScene(currentScene)">↺ Repetir</button>
+      <button class="inxt" id="nxtbtn" onclick="nextStep()">▶ Siguiente paso</button>
+    </div>
+    <div class="ihnt" id="hint">Presiona "Siguiente paso" para avanzar la conversación</div>
+  </div>
+</div>
+
+<script>'use strict';
+function fixVH(){
+  var vh=window.innerHeight*0.01;
+  document.documentElement.style.setProperty('--vh',vh+'px');
+  var m=document.getElementById('main');
+  if(m&&m.classList.contains('show')) m.style.height=window.innerHeight+'px';
+}
+window.addEventListener('resize',fixVH);
+window.addEventListener('orientationchange',function(){setTimeout(fixVH,200);});
+fixVH();
+
+var currentScene=0,stepIdx=0;
+function ts(){var n=new Date();return n.getHours()+':'+('0'+n.getMinutes()).slice(-2);}
+function scrollDn(){var c=document.getElementById('chat');setTimeout(function(){c.scrollTop=c.scrollHeight+999;},60);}
+function setCtx(t){document.getElementById('ctx').textContent=t;}
+function setHint(t){document.getElementById('hint').textContent=t;}
+
+function addBot(html,tag,lvl){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='b bot';
+  var em={'api':'⚡','ia':'🤖','wa2':'⚡','pay':'💳','nlu':'🧠','erp':'🗄'}[lvl]||'🧠';
+  d.innerHTML=html+'<br><span class="lvl '+lvl+'">'+em+' '+tag+'</span><div class="bt">'+ts()+'</div>';
+  c.appendChild(d);scrollDn();
+}
+function addUsr(t){
+  var c=document.getElementById('chat');
+  var d=document.createElement('div');d.className='b usr';
+  d.innerHTML=t+'<div class="bt">'+ts()+' ✓✓</div>';
+  c.appendChild(d);scrollDn();
+}
+
+/* ─── BUILDERS ─────────────────────────────── */
+function HDR(title,sub,extra){
+  extra=extra||'';
+  return '<div style="background:linear-gradient(135deg,#0D2B45,#1A4A6E);margin:-10px -13px 10px -13px;padding:12px 16px;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:8px">'
+    +extra+'<div><div style="color:#fff;font-size:12px;font-weight:800">'+title+'</div>'
+    +'<div style="color:rgba(255,255,255,.55);font-size:10px;margin-top:1px">'+sub+'</div></div></div>';
+}
+function TOTAL(lbl,val){
+  return '<div style="background:#EFF6FF;border-radius:10px;padding:10px 14px;margin-top:8px;display:flex;justify-content:space-between;align-items:center">'
+    +'<span style="font-size:13px;font-weight:700;color:#1E40AF">'+lbl+'</span>'
+    +'<span style="font-size:22px;font-weight:800;color:#1E40AF">'+val+'</span></div>';
+}
+function COD(c){
+  return '<div style="background:#0D2B45;border-radius:8px;padding:8px 14px;margin-top:10px;font-family:monospace;font-size:12px;color:#fff;font-weight:700;text-align:center;letter-spacing:1px">📄 GUÍA: '+c+'</div>';
+}
+function NOTE(t){
+  return '<div style="font-size:10px;color:#555;margin-top:8px;padding:8px;background:#FFFBEB;border-radius:8px;border-left:3px solid #F59E0B">'+t+'</div>';
+}
+function RUTA(origen,destino,tiempo,precio,tipo){
+  return '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid #f5f5f5">'
+    +'<div><div style="font-size:13px;font-weight:700;color:#111">'+origen+' → '+destino+'</div>'
+    +'<div style="font-size:10px;color:#888;margin-top:1px">'+tiempo+' · '+tipo+'</div></div>'
+    +'<div style="font-size:14px;font-weight:800;color:#0D2B45;flex-shrink:0;margin-left:10px">'+precio+'</div></div>';
+}
+function PMETHOD(ico,name,desc,tag,tagcls){
+  return '<div style="display:flex;align-items:center;gap:12px;border:1.5px solid #e5e7eb;border-radius:10px;padding:10px 14px;margin-bottom:6px">'
+    +'<span style="font-size:22px;flex-shrink:0">'+ico+'</span>'
+    +'<div style="flex:1"><div style="font-size:13px;font-weight:700;color:#111">'+name+'</div>'
+    +'<div style="font-size:10px;color:#888;margin-top:1px">'+desc+'</div></div>'
+    +'<span style="font-size:9px;font-weight:800;padding:2px 8px;border-radius:5px;flex-shrink:0;'+tagcls+'">'+tag+'</span></div>';
+}
+function TRACKROW(estado,desc,hora,done){
+  var col=done?'#16A34A':'#9CA3AF';
+  var bg=done?'#DCFCE7':'#F3F4F6';
+  return '<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:8px">'
+    +'<div style="display:flex;flex-direction:column;align-items:center;flex-shrink:0">'
+    +'<div style="width:22px;height:22px;border-radius:50%;background:'+bg+';border:2px solid '+col+';display:flex;align-items:center;justify-content:center;font-size:11px">'+(done?'✓':'·')+'</div>'
+    +'<div style="width:2px;flex:1;background:#f0f0f0;margin-top:3px;min-height:12px"></div></div>'
+    +'<div style="padding-bottom:6px"><div style="font-size:12px;font-weight:700;color:'+(done?'#111':'#9CA3AF')+'">'+estado+'</div>'
+    +'<div style="font-size:11px;color:#999;margin-top:1px">'+desc+'</div>'
+    +(hora?'<div style="font-size:10px;color:'+col+';margin-top:1px;font-family:monospace">'+hora+'</div>':'')
+    +'</div></div>';
+}
+
+/* ─── CATÁLOGO RUTAS ──────────────────────── */
+function rutasHtml(){
+  var items=[
+    ['Ciudad de Panamá','Colón','2 días hábiles','$6.50'],
+    ['Ciudad de Panamá','David, Chiriquí','2 días hábiles','$9.50'],
+    ['Ciudad de Panamá','Santiago, Veraguas','3 días hábiles','$8.00'],
+    ['Ciudad de Panamá','Chitré, Herrera','3 días hábiles','$8.00'],
+    ['Ciudad de Panamá','Penonomé, Coclé','2 días hábiles','$7.50'],
+    ['Ciudad de Panamá','Panamá Oeste','1 día hábil','$4.50'],
+    ['David, Chiriquí','Boquete','1 día hábil','$5.00'],
+    ['David, Chiriquí','Chitré, Herrera','3 días hábiles','$10.00'],
+    ['Colón','Ciudad de Panamá','2 días hábiles','$6.50'],
+    ['Penonomé','David, Chiriquí','3 días hábiles','$9.00'],
+  ];
+  var rows=items.map(function(i){
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 14px;border-bottom:1px solid #f5f5f5">'
+      +'<div><div style="font-size:12px;font-weight:700;color:#111">'+i[0]+' <span style="color:#aaa">→</span> '+i[1]+'</div>'
+      +'<div style="font-size:10px;color:#888;margin-top:1px">'+i[2]+'</div></div>'
+      +'<div style="font-size:14px;font-weight:800;color:#0D2B45;flex-shrink:0;margin-left:8px">'+i[3]+'</div></div>';
+  }).join('');
+  return '<div style="background:linear-gradient(135deg,#0D2B45,#1A4A6E);padding:10px 14px;border-radius:10px 10px 0 0;margin:-10px -13px 0 -13px">'
+    +'<div style="color:#fff;font-size:12px;font-weight:800">🗺 Rutas disponibles · Airbox Express</div>'
+    +'<div style="color:rgba(255,255,255,.6);font-size:10px;margin-top:1px">13 sucursales · Panamá C2C</div></div>'
+    +rows
+    +'<div style="padding:6px 14px;border-top:1px solid #f0f0f0;margin:0 -13px -10px -13px"><span class="lvl wa2">⚡ WhatsApp List Message · Catálogo Airbox · Jelou</span></div>';
+}
+
+/* ─── WA FLOW FORM ─────────────────────────── */
+function waFlowHtml(guia){
+  return '<div style="background:linear-gradient(135deg,#1a1a2e,#0D2B45);margin:-10px -13px 10px -13px;padding:12px 16px;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:10px">'
+    +'<div style="width:32px;height:32px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">📋</div>'
+    +'<div style="flex:1"><div style="color:#fff;font-size:12px;font-weight:800">Datos del envío · Airbox Express</div>'
+    +'<div style="color:rgba(255,255,255,.5);font-size:10px;margin-top:1px">Formulario de guía C2C</div></div>'
+    +'<div style="background:#25D366;color:#fff;border-radius:5px;padding:2px 8px;font-size:9px;font-weight:800;flex-shrink:0">WhatsApp Flow</div></div>'
+    // Remitente
+    +'<div style="font-size:10px;font-weight:700;color:#0D2B45;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Datos del remitente</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">'
+    +'<div><div style="font-size:9px;color:#888;margin-bottom:3px;font-weight:600">Nombre</div><input style="width:100%;border:1.5px solid #e0e0e0;border-radius:8px;padding:8px 10px;font-size:12px;color:#111;background:#fafafa" value="María González" readonly></div>'
+    +'<div><div style="font-size:9px;color:#888;margin-bottom:3px;font-weight:600">Cédula</div><input style="width:100%;border:1.5px solid #e0e0e0;border-radius:8px;padding:8px 10px;font-size:12px;color:#111;background:#fafafa" value="8-724-1256" readonly></div>'
+    +'</div>'
+    // Origen
+    +'<div style="font-size:10px;font-weight:700;color:#0D2B45;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Origen del paquete</div>'
+    +'<div style="margin-bottom:10px"><div style="font-size:9px;color:#888;margin-bottom:3px;font-weight:600">Sucursal de entrega</div>'
+    +'<select style="width:100%;border:1.5px solid #e0e0e0;border-radius:8px;padding:8px 10px;font-size:12px;color:#111;background:#fafafa">'
+    +'<option selected>Ciudad de Panamá – Miraflores</option><option>Ciudad de Panamá – Matriz</option><option>Colón</option><option>David</option></select></div>'
+    // Destinatario
+    +'<div style="font-size:10px;font-weight:700;color:#0D2B45;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Datos del destinatario</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+    +'<div><div style="font-size:9px;color:#888;margin-bottom:3px;font-weight:600">Nombre</div><input style="width:100%;border:1.5px solid #e0e0e0;border-radius:8px;padding:8px 10px;font-size:12px;color:#111;background:#fafafa" value="Carlos López" readonly></div>'
+    +'<div><div style="font-size:9px;color:#888;margin-bottom:3px;font-weight:600">Celular</div><input style="width:100%;border:1.5px solid #e0e0e0;border-radius:8px;padding:8px 10px;font-size:12px;color:#111;background:#fafafa" value="+507 6712-4490" readonly></div>'
+    +'</div>'
+    +'<div style="margin-bottom:10px"><div style="font-size:9px;color:#888;margin-bottom:3px;font-weight:600">Ciudad de destino</div>'
+    +'<select style="width:100%;border:1.5px solid #e0e0e0;border-radius:8px;padding:8px 10px;font-size:12px;color:#111;background:#fafafa">'
+    +'<option selected>David, Chiriquí</option><option>Colón</option><option>Santiago</option><option>Chitré</option></select></div>'
+    // Paquete
+    +'<div style="font-size:10px;font-weight:700;color:#0D2B45;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Descripción del paquete</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+    +'<div><div style="font-size:9px;color:#888;margin-bottom:3px;font-weight:600">Peso (kg)</div><input style="width:100%;border:1.5px solid #e0e0e0;border-radius:8px;padding:8px 10px;font-size:12px;color:#111;background:#fafafa" value="2 kg" readonly></div>'
+    +'<div><div style="font-size:9px;color:#888;margin-bottom:3px;font-weight:600">Valor declarado</div><input style="width:100%;border:1.5px solid #e0e0e0;border-radius:8px;padding:8px 10px;font-size:12px;color:#111;background:#fafafa" value="$45.00" readonly></div>'
+    +'</div>'
+    +'<div style="margin-bottom:10px"><div style="font-size:9px;color:#888;margin-bottom:4px;font-weight:600">Tipo de entrega</div>'
+    +'<div style="display:flex;gap:8px">'
+    +'<div style="border:2px solid #0D2B45;border-radius:20px;padding:6px 12px;font-size:11px;font-weight:600;background:#0D2B45;color:#fff">🏢 Retiro en sucursal</div>'
+    +'<div style="border:1.5px solid #ddd;border-radius:20px;padding:6px 12px;font-size:11px;font-weight:600;color:#888">🏠 A domicilio</div>'
+    +'</div></div>'
+    +'<div style="background:#25D366;color:#fff;border:none;border-radius:10px;padding:12px;font-size:14px;font-weight:800;text-align:center;margin-bottom:4px">Generar guía · $9.50 ✓</div>'
+    +'<div style="font-size:9px;color:#aaa;text-align:center">⚡ WhatsApp Flow nativo · Jelou · Airbox Express</div>';
+}
+
+/* ─── SCENES ────────────────────────────────── */
+var TODAY='26/04/2026';
+
+var SCENES=[
+
+/* 0 · COTIZACIÓN */
+{ctx:'📦 C2C · Panamá→David · 2 kg · $9.50',steps:[
+  {fn:function(){addUsr('quiero enviar un paquete a David');}},
+  {fn:function(){addBot('¡Hola! Soy el asistente de <strong>Airbox Express</strong>. Con gusto te ayudo a enviar tu paquete 📦<br><br>¿Desde qué ciudad o sucursal sale el paquete?','NLU → ENVIO_C2C · esperando origen · Jelou','nlu');}},
+  {fn:function(){addUsr('Ciudad de Panamá, Miraflores');}},
+  {fn:function(){addBot('Origen: <strong>Ciudad de Panamá, Miraflores</strong> ✓<br><br>¿Cuánto pesa el paquete aproximadamente?','NLU → origen validado · branch: AB-PTY-001 · Jelou','nlu');}},
+  {fn:function(){addUsr('como 2 kilos');}},
+  {fn:function(){addBot('¿Cuál es el valor declarado del contenido?<br><small style="color:#888">(Para calcular el seguro de envío)</small>','NLU → peso: 2 kg · capturando valor · Jelou','nlu');}},
+  {fn:function(){addUsr('unos 45 dólares');}},
+  {fn:function(){
+    addBot(
+      HDR('📦 COTIZACIÓN C2C · AIRBOX EXPRESS','Ciudad de Panamá → David, Chiriquí')
+      +'<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f5f5f5"><span style="font-size:12px;color:#666;font-weight:600">Ruta</span><span style="font-size:12px;font-weight:700">Panamá → David, Chiriquí</span></div>'
+      +'<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f5f5f5"><span style="font-size:12px;color:#666;font-weight:600">Peso</span><span style="font-size:12px;font-weight:700">2 kg</span></div>'
+      +'<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f5f5f5"><span style="font-size:12px;color:#666;font-weight:600">Entrega estimada</span><span style="font-size:12px;font-weight:700">2 días hábiles</span></div>'
+      +'<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f5f5f5"><span style="font-size:12px;color:#666;font-weight:600">Seguro incluido</span><span style="font-size:12px;font-weight:700;color:#16A34A">✓ Hasta $100</span></div>'
+      +'<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f5f5f5"><span style="font-size:12px;color:#666;font-weight:600">Sucursal destino</span><span style="font-size:12px;font-weight:700">Airbox David – C/ 3ª Norte</span></div>'
+      +TOTAL('TOTAL','$9.50')
+      +NOTE('✅ Tarifa vigente '+TODAY+' · Entrega en sucursal Airbox David · Trae tu cédula y número de guía')
+      +'<br><strong>¿Confirmamos el envío?</strong>',
+      'API Cotizador [PTY→CHI · 2kg] · Airbox ERP · Jelou','api');
+    setHint('✅ Cotización calculada. Presiona Siguiente para generar la guía con WhatsApp Flow.');
+  }},
+  {fn:function(){
+    addBot('Perfecto. Para crear la guía de envío, completa el formulario:','WhatsApp Flow → iniciando captura de datos · Jelou','wa2');
+  }},
+  {fn:function(){
+    var c=document.getElementById('chat');
+    var d=document.createElement('div');
+    d.className='b bot';
+    d.style.cssText='max-width:96%;width:96%;padding:10px 13px';
+    d.innerHTML=waFlowHtml('AB-2026-04872')+'<br><span class="lvl wa2">⚡ WhatsApp Flow nativo · Jelou · Airbox Express</span><div class="bt">'+ts()+'</div>';
+    c.appendChild(d);scrollDn();
+    setHint('📋 Formulario WhatsApp Flow. Presiona Siguiente para ver la guía generada.');
+  }},
+  {fn:function(){
+    addBot(
+      HDR('📦 GUÍA CREADA · AIRBOX EXPRESS','Cotización confirmada · ERP actualizado','<div style="width:34px;height:34px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">📦</div>')
+      +'<div style="display:inline-block;background:#4ADE80;color:#064E47;border-radius:6px;padding:3px 10px;font-size:10px;font-weight:800;margin-bottom:10px">✓ ACTIVA · PENDIENTE DE PAGO</div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:#666">Remitente</span><span style="font-size:11px;font-weight:700">María González</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:#666">Destinatario</span><span style="font-size:11px;font-weight:700">Carlos López</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:#666">Ruta</span><span style="font-size:11px;font-weight:700">Panamá → David</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:11px;color:#666">Entrega estimada</span><span style="font-size:11px;font-weight:700">2 días hábiles</span></div>'
+      +COD('AB-2026-04872')
+      +'<div style="margin-top:10px;font-size:12px;font-weight:700;color:#111">¿Cómo deseas pagar?</div>',
+      'POST /guides · ERP Airbox → 201 Created · guide: AB-2026-04872 · Jelou','erp');
+    setHint('✅ Guía creada en el ERP de Airbox. Presiona Siguiente para el pago.');
+  }},
+]},
+
+/* 1 · CATÁLOGO RUTAS */
+{ctx:'🗺 WhatsApp List Message · 10 rutas · Tarifas',steps:[
+  {fn:function(){addUsr('cuáles rutas manejan para envíos dentro de Panamá?');}},
+  {fn:function(){addBot('Manejamos envíos C2C a lo largo de todo Panamá desde nuestras <strong>13 sucursales</strong>.\n\nAquí están nuestras rutas principales 👇','NLU → CONSULTA_RUTAS · WhatsApp List · Jelou','nlu');}},
+  {fn:function(){
+    var c=document.getElementById('chat');
+    var d=document.createElement('div');
+    d.className='b bot';
+    d.style.cssText='max-width:96%;width:96%;padding:10px 13px';
+    d.innerHTML=rutasHtml()+'<div class="bt">'+ts()+'</div>';
+    c.appendChild(d);scrollDn();
+    setHint('📋 Catálogo de rutas entregado vía WhatsApp List Message.');
+  }},
+  {fn:function(){addUsr('quiero la de Panamá a David');}},
+  {fn:function(){addBot('<strong>Ruta seleccionada:</strong> Ciudad de Panamá → David, Chiriquí<br><br>📋 Tarifa: <strong>$9.50</strong> · 2 días hábiles<br><br>¿Quieres cotizar ahora o iniciar el envío directamente?','NLU → RUTA_SELECCIONADA · PTY-CHI-01 · Jelou','nlu');}},
+  {fn:function(){addUsr('iniciar el envío');}},
+  {fn:function(){addBot('Perfecto, abrimos el formulario de guía 📋','WhatsApp Flow → ENVIO_C2C iniciado · Jelou','wa2');}},
+  {fn:function(){
+    var c=document.getElementById('chat');
+    var d=document.createElement('div');
+    d.className='b bot';
+    d.style.cssText='max-width:96%;width:96%;padding:10px 13px';
+    d.innerHTML=waFlowHtml('AB-2026-04873')+'<br><span class="lvl wa2">⚡ WhatsApp Flow nativo · Jelou</span><div class="bt">'+ts()+'</div>';
+    c.appendChild(d);scrollDn();
+    setHint('✅ Catálogo → selección → formulario. Todo dentro de WhatsApp.');
+  }},
+]},
+
+/* 2 · WA FLOW GUÍA */
+{ctx:'📋 WhatsApp Flow · Guía completa · ERP creado',steps:[
+  {fn:function(){addUsr('quiero enviar un paquete, ya sé que va a David y pesa 2 kg');}},
+  {fn:function(){addBot('¡Listo! Cotización exprés:<br><br>📍 Panamá → David, Chiriquí<br>⚖️ 2 kg · $9.50 · 2 días hábiles<br><br>Abrimos el formulario de guía para capturar los datos 📋','NLU → COTIZACION_EXPRES · PTY→CHI · 2kg=$9.50 · Jelou','api');}},
+  {fn:function(){
+    var c=document.getElementById('chat');
+    var d=document.createElement('div');
+    d.className='b bot';
+    d.style.cssText='max-width:96%;width:96%;padding:10px 13px';
+    d.innerHTML=waFlowHtml('AB-2026-04872')+'<br><span class="lvl wa2">⚡ WhatsApp Flow nativo · Jelou · Airbox Express</span><div class="bt">'+ts()+'</div>';
+    c.appendChild(d);scrollDn();
+    setHint('📋 WhatsApp Flow con todos los campos. Presiona Siguiente para ver la guía.');
+  }},
+  {fn:function(){addBot('Procesando datos del formulario con el ERP de Airbox...','WhatsApp Flow → datos recibidos · POST /guides · Jelou','erp');}},
+  {fn:function(){
+    addBot(
+      HDR('📦 GUÍA GENERADA AUTOMÁTICAMENTE','ERP Airbox Express · '+TODAY,'<div style="width:34px;height:34px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px">📦</div>')
+      +'<div style="display:inline-block;background:#4ADE80;color:#064E47;border-radius:6px;padding:3px 10px;font-size:10px;font-weight:800;margin-bottom:10px">✓ REGISTRADA EN ERP</div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:#666">Guía</span><span style="font-size:11px;font-weight:800;color:#0D2B45">AB-2026-04872</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:#666">Remitente</span><span style="font-size:11px;font-weight:700">María González · 8-724-1256</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:#666">Destinatario</span><span style="font-size:11px;font-weight:700">Carlos López · +507 6712-4490</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:#666">Origen</span><span style="font-size:11px;font-weight:700">Miraflores, Cdad. de Panamá</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:#666">Destino</span><span style="font-size:11px;font-weight:700">David, Chiriquí</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-size:11px;color:#666">Entrega est.</span><span style="font-size:11px;font-weight:700">2 días hábiles</span></div>'
+      +COD('AB-2026-04872')
+      +NOTE('Lleva el paquete a la sucursal Miraflores con tu cédula · El destinatario recibirá una notificación automática de WhatsApp'),
+      'POST /guides → 201 Created · guide_id: AB-2026-04872 · status: pending_payment · Jelou','erp');
+    setHint('✅ Guía creada en el ERP. Notificación automática al destinatario activada.');
+  }},
+  {fn:function(){
+    addBot('📲 <strong>Notificación enviada automáticamente al destinatario:</strong><br><br><em>"Hola Carlos López, tienes un paquete en camino desde Ciudad de Panamá.<br>Guía: AB-2026-04872 · Estimado: 2 días hábiles en Airbox David."</em>','WhatsApp → Notificación proactiva al destinatario · Jelou','wa2');
+    setHint('✅ El destinatario es notificado automáticamente sin haber iniciado conversación.');
+  }},
+]},
+
+/* 3 · PAGO YAPPY */
+{ctx:'💳 Yappy API · QR dinámico · Webhook confirmado',steps:[
+  {fn:function(){addUsr('quiero pagar la guía AB-2026-04872');}},
+  {fn:function(){addBot('Guía <strong>AB-2026-04872</strong> encontrada ✓<br><br>📍 Panamá → David · $9.50 USD<br><br>Selecciona tu método de pago:','API ERP → guide found · status: pending_payment · Jelou','erp');}},
+  {fn:function(){
+    addBot(
+      '<div style="background:linear-gradient(135deg,#0F172A,#1E293B);margin:-10px -13px 10px -13px;padding:12px 16px;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:10px">'
+      +'<span style="font-size:22px">💳</span>'
+      +'<div><div style="color:#fff;font-size:13px;font-weight:800">Pago · Airbox Express</div>'
+      +'<div style="color:rgba(255,255,255,.5);font-size:10px;margin-top:1px">Guía AB-2026-04872</div></div></div>'
+      +'<div style="text-align:center;padding:12px 0;border-bottom:1px solid #f0f0f0">'
+      +'<div style="font-size:11px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Total a pagar</div>'
+      +'<div style="font-size:32px;font-weight:800;color:#0F172A;margin-top:4px">$9.50</div>'
+      +'<div style="font-size:11px;color:#999;margin-top:2px">Panamá → David, Chiriquí</div></div>'
+      +PMETHOD('🟢','Yappy · Banco General','QR dinámico · Confirmación inmediata · Más popular en Panamá','RECOMENDADO','background:#DCFCE7;color:#065F46')
+      +PMETHOD('💜','Wompi · Banistmo','Visa · Mastercard · Link de pago seguro','TARJETAS','background:#EDE9FE;color:#5B21B6')
+      +PMETHOD('🏦','Transferencia bancaria','BAC · Banistmo · BG · Envía comprobante','MANUAL','background:#FEF9C3;color:#854D0E')
+      +'<div style="display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #f0f0f0">'
+      +'<span>🔒</span><span style="font-size:10px;color:#888">Pago seguro · HMAC-SHA256 · Cifrado TLS 1.3</span></div>',
+      'Yappy API · Wompi API · Métodos de pago disponibles · Jelou','pay');
+    setHint('💳 Métodos de pago disponibles. Presiona Siguiente para pagar con Yappy.');
+  }},
+  {fn:function(){addUsr('Pagar con Yappy');}},
+  {fn:function(){
+    addBot(
+      '<div style="background:linear-gradient(135deg,#064E47,#00B140);margin:-10px -13px 10px -13px;padding:12px 16px;border-radius:10px 10px 0 0">'
+      +'<div style="color:#fff;font-size:13px;font-weight:800">🟢 Pago con Yappy</div>'
+      +'<div style="color:rgba(255,255,255,.7);font-size:10px;margin-top:1px">Guía AB-2026-04872 · $9.50 USD</div></div>'
+      +'<div style="text-align:center;padding:12px 8px">'
+      +'<div style="font-size:11px;color:#666;margin-bottom:10px;font-weight:600">Escanea el código QR con tu app Yappy</div>'
+      +'<div style="background:#f9f9f9;border:1px solid #e0e0e0;border-radius:12px;padding:14px;display:inline-block;margin-bottom:10px">'
+      +'<svg width="120" height="120" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">'
+      +'<rect x="4" y="4" width="36" height="36" rx="4" fill="#00B140" opacity=".9"/><rect x="8" y="8" width="28" height="28" rx="2" fill="white"/><rect x="14" y="14" width="16" height="16" rx="2" fill="#00B140"/>'
+      +'<rect x="80" y="4" width="36" height="36" rx="4" fill="#00B140" opacity=".9"/><rect x="84" y="8" width="28" height="28" rx="2" fill="white"/><rect x="90" y="14" width="16" height="16" rx="2" fill="#00B140"/>'
+      +'<rect x="4" y="80" width="36" height="36" rx="4" fill="#00B140" opacity=".9"/><rect x="8" y="84" width="28" height="28" rx="2" fill="white"/><rect x="14" y="90" width="16" height="16" rx="2" fill="#00B140"/>'
+      +'<rect x="48" y="4" width="8" height="8" fill="#00B140"/><rect x="60" y="4" width="8" height="8" fill="#00B140"/>'
+      +'<rect x="48" y="16" width="8" height="8" fill="#00B140"/><rect x="64" y="16" width="8" height="8" fill="#00B140"/>'
+      +'<rect x="48" y="28" width="16" height="8" fill="#00B140"/>'
+      +'<rect x="48" y="48" width="8" height="8" fill="#00B140"/><rect x="60" y="48" width="16" height="8" fill="#00B140"/><rect x="80" y="48" width="8" height="8" fill="#00B140"/><rect x="104" y="48" width="12" height="8" fill="#00B140"/>'
+      +'<rect x="48" y="60" width="8" height="8" fill="#00B140"/><rect x="64" y="60" width="8" height="8" fill="#00B140"/><rect x="80" y="60" width="24" height="8" fill="#00B140"/>'
+      +'<rect x="48" y="72" width="24" height="8" fill="#00B140"/><rect x="80" y="72" width="8" height="8" fill="#00B140"/><rect x="96" y="72" width="20" height="8" fill="#00B140"/>'
+      +'<rect x="48" y="84" width="8" height="8" fill="#00B140"/><rect x="60" y="84" width="8" height="8" fill="#00B140"/><rect x="76" y="84" width="8" height="8" fill="#00B140"/><rect x="92" y="84" width="8" height="8" fill="#00B140"/>'
+      +'<rect x="48" y="96" width="28" height="8" fill="#00B140"/><rect x="84" y="96" width="32" height="8" fill="#00B140"/>'
+      +'<rect x="48" y="108" width="8" height="8" fill="#00B140"/><rect x="64" y="108" width="8" height="8" fill="#00B140"/><rect x="80" y="108" width="36" height="8" fill="#00B140"/>'
+      +'</svg></div>'
+      +'<div style="font-size:12px;color:#00B140;font-weight:700;margin-bottom:4px">yappy.bgeneral.com/AB-2026-04872</div>'
+      +'<div style="font-size:11px;color:#888">Expira en <strong>10 minutos</strong></div>'
+      +'</div>'
+      +NOTE('QR generado por Yappy API · token: YPY-TK-4872 · Válido 600 segundos · Airbox Express'),
+      'Yappy API → POST /qr/dynamic · guide: AB-2026-04872 · amount: 9.50 · Jelou','pay');
+    setHint('🟢 QR Yappy generado. Presiona Siguiente para simular el webhook de confirmación.');
+  }},
+  {fn:function(){addBot('⏳ Esperando confirmación de pago de Yappy...','Jelou → escuchando webhook · endpoint: /callback/yappy · Jelou','pay');}},
+  {fn:function(){
+    var tx='TXN-YPY-'+Date.now().toString().slice(-8);
+    addBot(
+      '<div style="background:linear-gradient(135deg,#065F46,#00B140);margin:-10px -13px 10px -13px;padding:13px 16px;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:12px">'
+      +'<div style="width:38px;height:38px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">✅</div>'
+      +'<div><div style="color:#fff;font-size:14px;font-weight:800">¡Pago confirmado! $9.50</div>'
+      +'<div style="color:rgba(255,255,255,.7);font-size:10px;margin-top:1px">Yappy · Banco General · Airbox Express</div></div></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:#666">Método</span><span style="font-size:11px;font-weight:700">🟢 Yappy · Banco General</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:#666">Monto</span><span style="font-size:11px;font-weight:700">$9.50 USD</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:#666">Guía</span><span style="font-size:11px;font-weight:800;color:#0D2B45">AB-2026-04872</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:#666">Estado ERP</span><span style="font-size:11px;font-weight:700;color:#16A34A">✓ Pagada · Lista para despacho</span></div>'
+      +'<div style="font-family:monospace;font-size:10px;color:#999;margin-top:8px;padding:6px 10px;background:#f9fafb;border-radius:6px">'+tx+' · HMAC-SHA256 ✓ · Jelou · Airbox ERP actualizado</div>'
+      +NOTE('✅ ERP Airbox actualizado · Guía lista para despacho en sucursal Miraflores'),
+      'Yappy Webhook → COMPLETADO · HMAC válida · PATCH /guides/AB-2026-04872 → pagada · Jelou','pay');
+    setHint('✅ Pago procesado y ERP actualizado automáticamente. Sin intervención humana.');
+  }},
+  {fn:function(){
+    addBot('📲 <strong>Notificación enviada al destinatario (Carlos López):</strong><br><br><em>"Tu paquete AB-2026-04872 está en camino desde Ciudad de Panamá. Llega a Airbox David en 2 días hábiles. Te avisaremos cuando llegue."</em>','WhatsApp → Notificación proactiva destinatario · template: pkg_in_transit · Jelou','wa2');
+    setHint('✅ Flujo completo: cotización → guía → pago Yappy → ERP → notificación destinatario.');
+  }},
+]},
+
+/* 4 · TRACKING */
+{ctx:'🔍 Tracking · Consulta destinatario · Sin salir de WA',steps:[
+  {fn:function(){addUsr('quiero saber dónde está mi paquete');}},
+  {fn:function(){addBot('Con gusto. Dame el número de guía o tu número de cédula para buscarlo.','NLU → TRACKING · esperando guía o cédula · Jelou','nlu');}},
+  {fn:function(){addUsr('AB-2026-04872');}},
+  {fn:function(){addBot('Buscando guía <strong>AB-2026-04872</strong> en el sistema de Airbox...','API ERP → GET /guides/AB-2026-04872 · Jelou','erp');}},
+  {fn:function(){
+    addBot(
+      HDR('🔍 TRACKING · AIRBOX EXPRESS','Guía AB-2026-04872 · En tránsito','<div style="width:34px;height:34px;background:rgba(255,255,255,.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px">📦</div>')
+      +'<div style="display:inline-block;background:#FEF3C7;color:#92400E;border-radius:6px;padding:3px 10px;font-size:10px;font-weight:800;margin-bottom:10px">🚚 EN TRÁNSITO</div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:#666">Remitente</span><span style="font-size:11px;font-weight:700">María González</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:10px"><span style="font-size:11px;color:#666">Destino</span><span style="font-size:11px;font-weight:700">David, Chiriquí</span></div>'
+      +'<div style="font-size:10px;font-weight:800;color:#666;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Estado del envío</div>'
+      +TRACKROW('Guía creada','Sucursal Miraflores · Cdad. de Panamá','Hoy 09:14',true)
+      +TRACKROW('Pago confirmado','Yappy · $9.50 USD','Hoy 09:31',true)
+      +TRACKROW('En tránsito','En camino hacia David, Chiriquí','Hoy 14:20',true)
+      +TRACKROW('Llegada a destino','Airbox David – C/ 3ª Norte','Estimado mañana',false)
+      +TRACKROW('Listo para retiro','Espera notificación por WhatsApp','Pendiente',false)
+      +'<div style="font-size:11px;color:#0D2B45;font-weight:700;margin-top:10px;padding:8px;background:#EFF6FF;border-radius:8px;border-left:3px solid #1E40AF">📍 Dirección de retiro: Airbox David – C/ 3ª Norte · Lun-Vie 8AM-6PM · Sáb 8AM-1PM</div>',
+      'GET /guides/AB-2026-04872 · status: in_transit · tracking: 3/5 · Jelou','api');
+    setHint('✅ Tracking en tiempo real dentro de WhatsApp. Sin apps ni links externos.');
+  }},
+  {fn:function(){addUsr('cuándo exactamente llega?');}},
+  {fn:function(){addBot('Basado en el estado actual del paquete, la estimación es <strong>mañana martes</strong> entre las <strong>2:00 PM y 5:00 PM</strong>.\n\nTe enviaré una notificación automática por WhatsApp en cuanto llegue a la sucursal de David 🔔','IA → predicción de entrega · tracking engine · Jelou','ia');}},
+  {fn:function(){addUsr('puedo recibir a domicilio en David?');}},
+  {fn:function(){
+    addBot('Sí, ofrecemos entrega a domicilio en David y Panamá Oeste. Costo adicional desde <strong>$3.00</strong>.\n\n¿Deseas activar la entrega a domicilio para tu paquete?','NLU → DOMICILIO_QUERY · David disponible · $3.00 adicional · Jelou','nlu');
+    setHint('✅ Tracking resolutivo: el bot responde, estima y ofrece soluciones sin salir de WhatsApp.');
+  }},
+]},
+
+/* 5 · CORPORATIVO */
+{ctx:'🏢 Envío corporativo · Tarifa negociada · Factura',steps:[
+  {fn:function(){addUsr('hola, somos una empresa y queremos enviar paquetes frecuentes');}},
+  {fn:function(){addBot('¡Bienvenido! Para clientes corporativos manejamos <strong>tarifas negociadas</strong>, facturación mensual y despacho masivo.\n\n¿Cuántos envíos estimados tienen al mes?','NLU → CORPORATIVO · activando flujo B2B · Jelou','nlu');}},
+  {fn:function(){addUsr('entre 80 y 120 guías mensuales');}},
+  {fn:function(){addBot('Perfecto, volumen suficiente para tarifa corporativa. ¿A qué rutas principalmente?','NLU → CORP_VOLUMEN · 80-120 guías/mes · segmento B2B · Jelou','nlu');}},
+  {fn:function(){addUsr('principalmente Panamá a David y Panamá a Colón');}},
+  {fn:function(){
+    addBot(
+      HDR('🏢 COTIZACIÓN CORPORATIVA · AIRBOX EXPRESS','100 guías/mes · Tarifas negociadas')
+      +'<div style="font-size:10px;font-weight:800;color:#1E40AF;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;padding:4px 8px;background:#EFF6FF;border-radius:6px">Propuesta para tu empresa</div>'
+      +RUTA('Ciudad de Panamá','David, Chiriquí','2 días hábiles','$7.80','Tarifa corporativa (vs $9.50 particular)')
+      +RUTA('Ciudad de Panamá','Colón','2 días hábiles','$5.20','Tarifa corporativa (vs $6.50 particular)')
+      +'<div style="background:#EFF6FF;border-radius:10px;padding:10px 14px;margin-top:10px">'
+      +'<div style="font-size:12px;font-weight:700;color:#1E40AF;margin-bottom:6px">Beneficios del plan corporativo</div>'
+      +'<div style="font-size:11px;color:#444;margin-bottom:3px">✓ Facturación mensual consolidada</div>'
+      +'<div style="font-size:11px;color:#444;margin-bottom:3px">✓ API de creación masiva de guías</div>'
+      +'<div style="font-size:11px;color:#444;margin-bottom:3px">✓ Dashboard de seguimiento empresarial</div>'
+      +'<div style="font-size:11px;color:#444;margin-bottom:3px">✓ Ejecutivo de cuenta dedicado</div>'
+      +'<div style="font-size:11px;color:#444">✓ Pickup en sus instalaciones (sin ir a sucursal)</div>'
+      +'</div>'
+      +NOTE('Ahorro estimado: ~$170/mes vs tarifa particular en 100 guías mensuales'),
+      'API Cotizador B2B → tarifa corporativa · segmento: EMPRESA · Jelou','api');
+    setHint('✅ Cotización corporativa generada. Presiona Siguiente para el siguiente paso.');
+  }},
+  {fn:function(){addUsr('nos interesa, cómo seguimos?');}},
+  {fn:function(){
+    addBot('Excelente. El siguiente paso es una reunión de 30 minutos con nuestro equipo comercial para formalizar las tarifas y firmar el contrato.\n\n¿Cuándo tienen disponibilidad esta semana?','NLU → CORP_CIERRE · escalando a equipo comercial · Jelou','nlu');
+  }},
+  {fn:function(){addUsr('el miércoles en la tarde');}},
+  {fn:function(){
+    var ref='CORP-'+Date.now().toString().slice(-6);
+    addBot(
+      '<div style="background:linear-gradient(135deg,#065F46,#059669);margin:-10px -13px 10px -13px;padding:13px 16px;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:12px">'
+      +'<div style="width:38px;height:38px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px">📅</div>'
+      +'<div><div style="color:#fff;font-size:13px;font-weight:800">Reunión agendada · Equipo Airbox</div>'
+      +'<div style="color:rgba(255,255,255,.7);font-size:10px;margin-top:1px">Miércoles · 3:00 PM · Online / Presencial</div></div></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:#666">Referencia</span><span style="font-size:11px;font-weight:800;color:#0D2B45">'+ref+'</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:#666">Fecha</span><span style="font-size:11px;font-weight:700">Miércoles 29/04 · 3:00 PM</span></div>'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:11px;color:#666">Modalidad</span><span style="font-size:11px;font-weight:700">Online o presencial Airbox PTY</span></div>'
+      +'<div style="background:#DCFCE7;border-radius:8px;padding:8px 12px;margin-top:10px;font-size:11px;color:#065F46;font-weight:600">✅ Recibirás confirmación y enlace de reunión por WhatsApp</div>',
+      'CRM Zoho → lead creado · reunión agendada · Jelou','api');
+    setHint('✅ Flujo B2B resolutivo: cotización → propuesta → cierre de reunión. Todo en WhatsApp.');
+  }},
+]},
+
+];
+
+/* ─── RUNNER ──────────────────────────────── */
+function runScene(idx){
+  currentScene=idx;stepIdx=0;
+  document.querySelectorAll('.tab').forEach(function(t,i){t.classList.toggle('on',i===idx);});
+  var c=document.getElementById('chat');
+  c.innerHTML='<div class="dp">Hoy · Demo en vivo · WDB / 593IA para Airbox Express</div>'
+    +'<div class="sm">AirSend C2C · WhatsApp Flows · Yappy · Wompi · ERP Airbox · 13 sucursales · Jelou</div>';
+  document.getElementById('bst').textContent='Agente resolutivo · Airbox Express · Jelou';
+  setCtx(SCENES[idx].ctx);
+  setHint('▶ Presiona "Siguiente paso" para avanzar');
+  document.getElementById('nxtbtn').disabled=false;
+  document.getElementById('nxtbtn').textContent='▶ Siguiente paso';
+}
+function nextStep(){
+  var scene=SCENES[currentScene];
+  if(stepIdx>=scene.steps.length){
+    document.getElementById('nxtbtn').textContent='✅ Completado';
+    setHint('Escenario completado. Selecciona otro escenario arriba o presiona Repetir.');
+    return;
+  }
+  scene.steps[stepIdx].fn();
+  stepIdx++;
+  scrollDn();
+  if(stepIdx>=scene.steps.length){
+    document.getElementById('nxtbtn').textContent='✅ Completado';
+    setHint('Escenario completado. Selecciona otro escenario arriba o presiona Repetir.');
+  }
+}
+function startApp(){
+  document.getElementById('intro').className='hide';
+  setTimeout(function(){document.getElementById('intro').style.display='none';},700);
+  var m=document.getElementById('main');
+  m.className='show';
+  m.style.height=window.innerHeight+'px';
+  fixVH();
+  runScene(0);
+}
+</script>
+</body>
+</html>
